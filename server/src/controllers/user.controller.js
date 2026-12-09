@@ -2,6 +2,15 @@ const User = require('../models/user.model');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 
+const getCookieOptions = () => {
+    const isProd = process.env.NODE_ENV === 'production' || Boolean(process.env.RENDER);
+    return {
+        httpOnly: true,
+        sameSite: isProd ? 'none' : 'lax',
+        secure: isProd
+    };
+};
+
 // POST /api/v1/auth/signup
 const signup = async (req, res) => {
     try {
@@ -35,8 +44,7 @@ const signup = async (req, res) => {
         );
 
         res.cookie('token', token, {
-            httpOnly: true,
-            sameSite: 'lax',
+            ...getCookieOptions(),
             maxAge: 7 * 24 * 60 * 60 * 1000
         });
 
@@ -82,8 +90,7 @@ const login = async (req, res) => {
         );
 
         res.cookie('token', token, {
-            httpOnly: true,
-            sameSite: 'lax',
+            ...getCookieOptions(),
             maxAge: 7 * 24 * 60 * 60 * 1000
         });
 
@@ -104,10 +111,7 @@ const login = async (req, res) => {
 // POST /api/v1/auth/logout
 const logout = async (req, res) => {
     try {
-        res.clearCookie('token', {
-            httpOnly: true,
-            sameSite: 'lax'
-        });
+        res.clearCookie('token', getCookieOptions());
 
         res.status(200).json({ message: 'Logged out successfully' });
     } catch (err) {

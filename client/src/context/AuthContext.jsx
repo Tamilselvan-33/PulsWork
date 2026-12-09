@@ -12,6 +12,7 @@ export const AuthProvider = ({ children }) => {
             const data = await authService.getCurrentUser();
             setUser(data.user);
         } catch {
+            localStorage.removeItem('token');
             setUser(null);
         } finally {
             setLoading(false);
@@ -25,6 +26,7 @@ export const AuthProvider = ({ children }) => {
                 if (active) setUser(data.user);
             })
             .catch(() => {
+                localStorage.removeItem('token');
                 if (active) setUser(null);
             })
             .finally(() => {
@@ -51,6 +53,7 @@ export const AuthProvider = ({ children }) => {
         try {
             await authService.logout();
         } finally {
+            localStorage.removeItem('token');
             setUser(null);
             setSearchQuery('');
         }
